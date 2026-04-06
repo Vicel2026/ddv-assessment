@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDV Assessment — Kangoeroe High VWO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f7f5f0;--surface:#ffffff;--surface2:#f0ede6;--border:#e2ddd4;
+    --text:#1a1714;--text2:#6b6560;--text3:#9e9890;
+    --accent:#1a6b4a;--accent2:#e8f4ee;--accent3:#0d4f36;
+    --warn:#b85c1a;--warn2:#fdf0e8;
+    --danger:#c0392b;--danger2:#fdf0ee;
+    --info:#1a4a8a;--info2:#eef3fc;
+    --gold:#8a6a1a;--gold2:#fdf8ee;
+    --radius:10px;--radius-lg:16px;
+    --shadow:0 2px 12px rgba(0,0,0,0.06);
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  .sidebar{background:var(--text);color:#fff;padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .sidebar-logo{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.1)}
+  .sidebar-logo h1{font-size:15px;font-weight:600;color:#fff;line-height:1.3}
+  .sidebar-logo p{font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;font-family:'DM Mono',monospace}
+  .nav{flex:1;padding:12px 0}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:rgba(255,255,255,0.65);font-size:13px;font-weight:400;transition:all 0.15s;border-left:3px solid transparent}
+  .nav-item:hover{background:rgba(255,255,255,0.07);color:#fff}
+  .nav-item.active{background:rgba(26,107,74,0.3);color:#5de0a0;border-left:3px solid var(--accent)}
+  .nav-icon{font-size:15px;width:20px;text-align:center}
+  .nav-section{padding:16px 20px 6px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.3);letter-spacing:0.08em;text-transform:uppercase}
+  .main{overflow-y:auto;height:100vh}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+  .topbar-meta{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+  .content{padding:28px 32px}
+  .page{display:none}.page.active{display:block}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+  .card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .card-title-icon{font-size:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  select,input[type=text],input[type=date],textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface);transition:border 0.15s;outline:none;appearance:none}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,107,74,0.1)}
+  label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
+  .field{margin-bottom:14px}
+  .btn{padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent3)}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-danger{background:var(--danger2);color:var(--danger);border:1px solid var(--danger)}.btn-danger:hover{background:var(--danger);color:#fff}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .section-header{font-size:14px;font-weight:600;color:var(--accent3);background:var(--accent2);border-radius:var(--radius);padding:10px 14px;margin:20px 0 12px;display:flex;align-items:center;gap:8px}
+  .score-row{display:grid;grid-template-columns:140px 1fr 200px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bg)}
+  .score-row:last-child{border-bottom:none}
+  .score-vaardigheid{font-weight:500;font-size:12px;color:var(--text2)}
+  .score-sub{font-size:12px;color:var(--text)}
+  .score-stars{display:flex;gap:4px}
+  .star{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.1s;color:var(--text3);font-weight:500}
+  .star:hover{border-color:var(--gold);background:var(--gold2);color:var(--gold)}
+  .star.active{border-color:var(--gold);background:var(--gold2);color:var(--gold)}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+  .stat-val{font-size:28px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace}
+  .stat-label{font-size:11px;color:var(--text3);margin-top:4px}
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+  .badge-green{background:var(--accent2);color:var(--accent3)}
+  .badge-amber{background:var(--gold2);color:var(--gold)}
+  .badge-red{background:var(--danger2);color:var(--danger)}
+  .badge-blue{background:var(--info2);color:var(--info)}
+  .badge-warn{background:var(--warn2);color:var(--warn)}
+  .history-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;cursor:pointer;transition:all 0.15s;background:var(--surface)}
+  .history-item:hover{border-color:var(--accent);background:var(--accent2)}
+  .history-left{display:flex;flex-direction:column;gap:3px}
+  .history-name{font-weight:500;font-size:13px}
+  .history-meta{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+  .history-scores{display:flex;gap:8px;align-items:center}
+  .bar-wrap{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin:4px 0}
+  .bar-fill{height:100%;border-radius:4px;transition:width 0.5s ease;background:var(--accent)}
+  .bar-fill.warn{background:var(--warn)}
+  .bar-fill.danger{background:var(--danger)}
+  .table{width:100%;border-collapse:collapse;font-size:12px}
+  .table th{text-align:left;padding:8px 12px;background:var(--surface2);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;border-bottom:1px solid var(--border)}
+  .table td{padding:10px 12px;border-bottom:1px solid var(--bg);vertical-align:middle}
+  .table tr:hover td{background:var(--surface2)}
+  .ai-response{background:linear-gradient(135deg,var(--accent2),var(--info2));border:1px solid #c0ddc8;border-radius:var(--radius-lg);padding:20px;margin-top:16px;line-height:1.7}
+  .ai-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;font-size:13px;color:var(--accent3)}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .ai-text{font-size:13px;color:var(--text);line-height:1.8}
+  .tab-row{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px}
+  .tab{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent3);border-bottom-color:var(--accent)}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .form-share-box{background:var(--surface2);border:1px dashed var(--border);border-radius:var(--radius);padding:16px;font-family:'DM Mono',monospace;font-size:12px;color:var(--accent3);word-break:break-all;cursor:pointer}
+  .form-share-box:hover{background:var(--accent2);border-color:var(--accent)}
+  .empty{text-align:center;padding:48px 20px;color:var(--text3)}
+  .empty-icon{font-size:36px;margin-bottom:12px;opacity:0.4}
+  .empty-text{font-size:13px}
+  .teacher-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent2);display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:var(--accent3);flex-shrink:0}
+  .alert{border-radius:var(--radius);padding:12px 16px;font-size:13px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start}
+  .alert-success{background:var(--accent2);color:var(--accent3);border:1px solid #b0d9c0}
+  .alert-info{background:var(--info2);color:var(--info);border:1px solid #b0c8ea}
+  .rubric-item{border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;transition:all 0.15s}
+  .rubric-item.selected{border-color:var(--accent);background:var(--accent2)}
+  .rubric-title{font-weight:500;font-size:13px}
+  .rubric-desc{font-size:11px;color:var(--text3);margin-top:3px}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  textarea{resize:vertical;min-height:70px}
+
+  /* API KEY MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);padding:32px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+  .modal h2{font-size:17px;font-weight:600;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+  .modal-note{background:var(--accent2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--accent3);margin-bottom:16px}
+
+  @media(max-width:800px){
+    .app{grid-template-columns:1fr}
+    .sidebar{height:auto;position:relative}
+    .main{height:auto}
+    .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    .score-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+    .content{padding:16px}
+    .topbar{padding:0 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="api-modal" style="display:none">
+  <div class="modal">
+    <h2>🔑 Anthropic API-sleutel instellen</h2>
+    <p>Voor de AI-analyse functie heeft u een Anthropic API-sleutel nodig. Deze wordt alleen lokaal in uw browser opgeslagen en nooit gedeeld.</p>
+    <div class="modal-note">💡 Maak gratis een account aan op <strong>console.anthropic.com</strong> en kopieer uw API-sleutel daar.</div>
+    <div class="field">
+      <label>API-sleutel (begint met sk-ant-...)</label>
+      <input type="text" id="api-key-input" placeholder="sk-ant-api03-...">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveApiKey()">Opslaan & doorgaan</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Later instellen</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <h1>DDV Assessment</h1>
+      <p>Kangoeroe High VWO · 2025–26</p>
+    </div>
+    <div class="nav">
+      <div class="nav-section">Werkruimte</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">◈</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('assessment')"><span class="nav-icon">✦</span> Nieuw assessment</div>
+      <div class="nav-item" onclick="showPage('history')"><span class="nav-icon">◎</span> Overzicht / Archief</div>
+      <div class="nav-section">Rapportage</div>
+      <div class="nav-item" onclick="showPage('reports')"><span class="nav-icon">▤</span> Rapportages</div>
+      <div class="nav-item" onclick="showPage('analyse')"><span class="nav-icon">◐</span> AI-analyse</div>
+      <div class="nav-section">Instellingen</div>
+      <div class="nav-item" onclick="showPage('rubrics')"><span class="nav-icon">◧</span> Rubrieken</div>
+      <div class="nav-item" onclick="showPage('teachers')"><span class="nav-icon">◫</span> Leerkrachten</div>
+      <div class="nav-item" onclick="showPage('export')"><span class="nav-icon">↗</span> Export / Integraties</div>
+      <div class="nav-section">Account</div>
+      <div class="nav-item" onclick="document.getElementById('api-modal').style.display='flex'"><span class="nav-icon">🔑</span> API-sleutel</div>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="page-title">Dashboard</span>
+      <span class="topbar-meta" id="page-meta">KCS Digitale Vaardigheden</span>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div id="dash-stats" class="grid4" style="margin-bottom:20px"></div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">◎</span> Recente assessments</div>
+            <div id="dash-recent"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">▤</span> Niveau-verdeling</div>
+            <div id="dash-levels"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSESSMENT -->
+      <div class="page" id="page-assessment">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">✦</span> Leerkracht & context</div>
+          <div class="grid3">
+            <div class="field">
+              <label>Leerkracht</label>
+              <select id="teacher-select" onchange="fillTeacherInfo()">
+                <option value="">— Kies leerkracht —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Vak</label>
+              <input type="text" id="vak-input" placeholder="bijv. Wiskunde" readonly>
+            </div>
+            <div class="field">
+              <label>Assessor</label>
+              <input type="text" id="assessor-input" placeholder="Naam assessor">
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label>Datum</label>
+              <input type="date" id="datum-input">
+            </div>
+            <div class="field">
+              <label>Schooljaar / Ronde</label>
+              <select id="ronde-select">
+                <option>2025–2026 · Ronde 1</option>
+                <option>2025–2026 · Ronde 2</option>
+                <option>2025–2026 · Ronde 3</option>
+                <option>2026–2027 · Ronde 1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="assessment-scores"></div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-title"><span class="card-title-icon">◎</span> Totaalscores & niveau</div>
+          <div class="grid4" id="score-totals"></div>
+          <div class="btn-row" style="margin-top:20px">
+            <button class="btn btn-primary" onclick="saveAssessment()">💾 Opslaan</button>
+            <button class="btn btn-secondary" onclick="clearAssessment()">✕ Wissen</button>
+            <button class="btn btn-secondary" onclick="generateReport()">⬇ Rapport genereren</button>
+          </div>
+          <div id="save-alert" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="page" id="page-history">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◎</span> Filters</div>
+          <div class="grid3">
+            <div class="field">
+              <label>Leerkracht</label>
+              <select id="filter-teacher" onchange="renderHistory()">
+                <option value="">Alle leerkrachten</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Vak</label>
+              <select id="filter-vak" onchange="renderHistory()">
+                <option value="">Alle vakken</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Niveau</label>
+              <select id="filter-niveau" onchange="renderHistory()">
+                <option value="">Alle niveaus</option>
+                <option>Beginner (A1/B1)</option>
+                <option>Basiscompetentie (A2/B2)</option>
+                <option>Gevorderd (A3/B3)</option>
+                <option>Expert (A4/B4)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="history-list"></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="tab-row">
+          <div class="tab active" onclick="showTab('reports','rep-team',this)">Teamrapport</div>
+          <div class="tab" onclick="showTab('reports','rep-individual',this)">Individueel</div>
+          <div class="tab" onclick="showTab('reports','rep-vak',this)">Per vak</div>
+        </div>
+        <div class="tab-content active" id="rep-team">
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">▤</span> Teamoverzicht DDV</div>
+            <div id="report-team-table"></div>
+          </div>
+        </div>
+        <div class="tab-content" id="rep-individual">
+          <div class="card">
+            <div class="card-title">Selecteer leerkracht</div>
+            <div class="field"><select id="rep-teacher-sel" onchange="showIndividualReport()"><option value="">— Kies —</option></select></div>
+          </div>
+          <div id="individual-report-content"></div>
+        </div>
+        <div class="tab-content" id="rep-vak">
+          <div id="report-vak-content"></div>
+        </div>
+      </div>
+
+      <!-- ANALYSE -->
+      <div class="page" id="page-analyse">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◐</span> AI-analyse & adviezen</div>
+          <div class="alert alert-info"><span>ℹ</span> Vereist een Anthropic API-sleutel (zie menu → API-sleutel). De AI analyseert scores op basis van de actieve rubrieken en geeft gepersonaliseerde adviezen.</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Leerkracht</label>
+              <select id="analyse-teacher"><option value="">— Kies leerkracht —</option></select>
+            </div>
+            <div class="field">
+              <label>Focusgebied (optioneel)</label>
+              <select id="analyse-focus">
+                <option value="">Alles</option>
+                <option>Digitale Basisvaardigheden</option>
+                <option>Didactische Digitale Vaardigheden</option>
+                <option>Natraject</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="runAIAnalyse()"><span id="ai-btn-icon">◐</span> Analyse starten</button>
+        </div>
+        <div id="ai-result"></div>
+      </div>
+
+      <!-- RUBRICS -->
+      <div class="page" id="page-rubrics">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◧</span> Actieve rubrieken</div>
+          <div id="rubric-list"></div>
+          <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+            <div class="card-title">Nieuwe rubriek toevoegen</div>
+            <div class="grid2">
+              <div class="field"><label>Naam rubriek</label><input type="text" id="rub-name" placeholder="bijv. Google Workspace Niveau 2"></div>
+              <div class="field"><label>Categorie</label><select id="rub-cat"><option>A — Digitale Basisvaardigheden</option><option>B — Didactische Digitale Vaardigheden</option></select></div>
+            </div>
+            <div class="field"><label>Beschrijving / criteria</label><textarea id="rub-desc" placeholder="Beschrijf de criteria voor score 1–5..."></textarea></div>
+            <button class="btn btn-primary btn-sm" onclick="addRubric()">+ Rubriek opslaan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEACHERS -->
+      <div class="page" id="page-teachers">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◫</span> Leerkrachtenteam KH 2025–2026</div>
+          <input type="text" id="teacher-search" placeholder="Zoek op naam of vak..." oninput="renderTeacherTable()" style="margin-bottom:16px">
+          <div style="overflow-x:auto">
+            <table class="table" id="teacher-table">
+              <thead><tr><th>Naam</th><th>Vak</th><th>E-mail</th><th>Tel.</th><th>Assessments</th></tr></thead>
+              <tbody id="teacher-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="page" id="page-export">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">↗</span> Google Forms — shareable link</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Gebruik deze link om het assessment te delen met leerkrachten of om zelf in te vullen.</p>
+          <label>Uw Google Forms ID instellen</label>
+          <div class="field" style="margin-top:6px"><input type="text" id="forms-id-input" placeholder="bijv. 1FAIpQLSc..." oninput="updateFormLink()"></div>
+          <label>Deelbare link</label>
+          <div class="form-share-box" id="form-link-box" onclick="copyFormLink()" style="margin-top:6px">
+            Vul hierboven uw Google Forms ID in om een deelbare link te genereren.<br>
+            <span style="color:var(--text3);font-size:10px">Klik om te kopiëren</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Export naar Google Sheets / CSV</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Download alle assessmentdata als CSV en importeer in Google Sheets via Bestand → Importeren.</p>
+          <div class="field"><label>Google Spreadsheet URL (ter referentie)</label><input type="text" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="exportToCSV()">⬇ Download als CSV</button>
+            <button class="btn btn-secondary" onclick="exportJSON()">⬇ Export JSON</button>
+          </div>
+          <div id="export-alert" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Google Apps Script — automatische sync</div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Kopieer dit script in uw Google Spreadsheet (Extra → Apps Script) voor automatische import van de JSON-export:</p>
+          <div class="form-share-box" style="font-size:11px;white-space:pre;overflow-x:auto">function importDDVData() {
+  var sheet = SpreadsheetApp.getActiveSheet();
+  var headers = ['Leerkracht','Vak','Datum','Ronde','Assessor',
+                 'DV Score','DDV Score','Totaal','Niveau','Natraject'];
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+
+  // Plak uw JSON-data hier als string, of gebruik een fetch naar uw server
+  var jsonData = '[]'; // vervang door uw geexporteerde JSON
+  var records = JSON.parse(jsonData);
+  records.forEach(function(r, i) {
+    sheet.getRange(i+2, 1, 1, 10).setValues([[
+      r.teacher, r.vak, r.datum, r.ronde, r.assessor,
+      r.dv, r.ddv, r.total, r.niveau, r.natraject
+    ]]);
+  });
+  SpreadsheetApp.getUi().alert('Import geslaagd: ' + records.length + ' records.');
+}</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const TEACHERS = [
+  {naam:"Afata Xafira",vak:"Sociologie / Maatschappijleer",email:"afatax@kangoeroeschool.com",tel:"8509683"},
+  {naam:"Amatpawiro Conny",vak:"Wiskunde",email:"amatpawiroc@kangoeroeschool.com",tel:"7255988"},
+  {naam:"Augustin Sandra",vak:"Economie 2",email:"augustinrechardss@kangoeroeschool.com",tel:"8576434"},
+  {naam:"Bakri Claudia",vak:"Engels",email:"bakric@kangoeroeschool.com",tel:"8991823"},
+  {naam:"Balgobiend Priya",vak:"Scheikunde",email:"balgobiendp@kangoeroeschool.com",tel:"8563593"},
+  {naam:"Banda Shirley",vak:"Interieurverz.",email:"banday@kangoeroeschool.com",tel:"7121701"},
+  {naam:"Bhoelankh Narisha",vak:"Onderdirecteur / Wiskunde",email:"bhoelankh@kangoeroeschool.com",tel:"8969450"},
+  {naam:"Bijnaar Gaby",vak:"Economie 1",email:"bijnaarg@kangoeroeschool.com",tel:"8522462"},
+  {naam:"Bilkerdijk Christle",vak:"Engels",email:"bilkerdijkc@kangoeroeschool.com",tel:"8971445"},
+  {naam:"Blair Xavienza",vak:"Remedial teacher",email:"xavienzab@kangoeroeschool.com",tel:"8838109"},
+  {naam:"Boschmans Sarah",vak:"Wiskunde",email:"boschmanss@kangoeroeschool.com",tel:"7121912"},
+  {naam:"Chang Carmena",vak:"Secretariaat",email:"administratiekh@kangoeroeschool.com",tel:"8177349"},
+  {naam:"Danso Margrid",vak:"Onderdirecteur / Geschiedenis",email:"dansom@kangoeroeschool.com",tel:"8987763"},
+  {naam:"Desperce Vicel",vak:"Informatica",email:"despercev@kangoeroeschool.com",tel:"8538168"},
+  {naam:"Dwarka Shima",vak:"Nederlands",email:"dwarkas@kangoeroeschool.com",tel:"8647489"},
+  {naam:"Gayadien Shalinie",vak:"Aardrijkskunde",email:"gayadiens@kangoeroeschool.com",tel:"8708581"},
+  {naam:"Giddings Cindy",vak:"Leefhuis / decaan",email:"giddingsc@kangoeroeschool.com",tel:"8167829"},
+  {naam:"Jagessar Tewari Reshma",vak:"Biologie",email:"jagessartewarir@kangoeroeschool.com",tel:"8547141"},
+  {naam:"Joke Adip",vak:"Interieurverz.",email:"adipij@kangoeroeschool.com",tel:"7445440"},
+  {naam:"Kastirie Juliette",vak:"Interieurverz.",email:"kastiriej@kangoeroeschool.com",tel:"7690352"},
+  {naam:"La Rose Ryan",vak:"Geschiedenis",email:"laroser@kangoeroeschool.com",tel:"8843509"},
+  {naam:"Maclean Julian",vak:"Informatica",email:"macleanj@kangoeroeschool.com",tel:"8567324"},
+  {naam:"Nevelia Marcha",vak:"Nederlands",email:"neveliam@kangoeroeschool.com",tel:"8791495"},
+  {naam:"Overman Rayisa",vak:"Engels",email:"overmanr@kangoeroeschool.com",tel:"8623508"},
+  {naam:"Peroti Liesbeth",vak:"Performing Arts",email:"perotil@kangoeroeschool.com",tel:"8855880"},
+  {naam:"Persaud Shelly",vak:"Rekenvaardigheid",email:"persauds@kangoeroeschool.com",tel:"8521510"},
+  {naam:"Philip Roy",vak:"Bewaking",email:"phillipr@kangoeroeschool.com",tel:"8623499"},
+  {naam:"Pleisner Cornelly",vak:"Nederlands",email:"pleisnerc@kangoeroeschool.com",tel:"8712690"},
+  {naam:"Pradong Vendy",vak:"Performing Arts",email:"pradongv@kangoeroeschool.com",tel:"7180407"},
+  {naam:"Raghoe Glenn",vak:"Economie 2",email:"raghoeg@kangoeroeschool.com",tel:"8559914"},
+  {naam:"Robinson Giovanni",vak:"Directeur",email:"robinsong@kangoeroeschool.com",tel:"8828104"},
+  {naam:"Saridjan Renata",vak:"Beeldende vorming",email:"saridjanr@kangoeroeschool.com",tel:"8244771"},
+  {naam:"Sariman Christel",vak:"Wiskunde",email:"sarimanc@kangoeroeschool.com",tel:"8672872"},
+  {naam:"Sewkaransing Vandana",vak:"Natuurkunde",email:"sewkaransingv@kangoeroeschool.com",tel:"8969264"},
+  {naam:"Sowdagar Claudia",vak:"Interieurverz.",email:"sowdagarc@kangoeroeschool.com",tel:"8724086"},
+  {naam:"Sweet Jeff",vak:"Adviseur",email:"sweetje@kangoeroeschool.com",tel:"8784032"},
+  {naam:"Telgt Astrid",vak:"Aardrijkskunde",email:"telgta@kangoeroeschool.com",tel:"8636044"},
+  {naam:"Thijssen Hardy",vak:"Rekenvaardigheid / IE",email:"thijssenh@kangoeroeschool.com",tel:"8781207"},
+  {naam:"Tirtosontono Marianne",vak:"Leefhuis / decaan",email:"tirtosentonom@kangoeroeschool.com",tel:"8995572"},
+  {naam:"Tomoredjo Brigitte",vak:"Secretariaat",email:"tomoredjob@kangoeroeschool.com",tel:"8911511"},
+  {naam:"Van der Weerd Shaïsta",vak:"Lichamelijke Opvoeding",email:"vshaistakh@kangoeroeschool.com",tel:"8847040"},
+  {naam:"Van Ommeren Sinclair",vak:"Spaans",email:"vanommerens@kangoeroeschool.com",tel:"7175580"},
+  {naam:"Vanas Riquelsa",vak:"Spaans",email:"vanasr@kangoeroeschool.com",tel:"8998441"},
+  {naam:"Verwey Jenny",vak:"Biologie",email:"verweyj@kangoeroeschool.com",tel:"8500259"},
+  {naam:"Woodly Diemitri",vak:"Lichamelijke Opvoeding",email:"woodlyd@kangoeroeschool.com",tel:"8854728"},
+  {naam:"Woodly Sourish",vak:"Natuurkunde",email:"woodlys@kangoeroeschool.com",tel:"8656124"}
+];
+
+const RUBRICS_DEFAULT = [
+  {id:'r1',name:'Beoordelingscriteria Score 1–2',cat:'A — Digitale Basisvaardigheden',desc:'Heeft moeite met basisfuncties. Intensieve begeleiding vereist.',active:true},
+  {id:'r2',name:'Beoordelingscriteria Score 3',cat:'A — Digitale Basisvaardigheden',desc:'Basisvaardigheden aanwezig, verdere oefening gewenst.',active:true},
+  {id:'r3',name:'Beoordelingscriteria Score 4–5',cat:'A — Digitale Basisvaardigheden',desc:'Goede tot uitstekende beheersing van digitale basistools.',active:true},
+  {id:'r4',name:'DDV — Didactische inzet',cat:'B — Didactische Digitale Vaardigheden',desc:'Beoordeelt inzet van digitale tools in de lesomgeving.',active:true},
+  {id:'r5',name:'Natraject rubriek',cat:'Natraject',desc:'Bepaalt het adviestraject op basis van eindniveau.',active:true}
+];
+
+const SCORE_ITEMS = [
+  {section:'A — DIGITALE BASISVAARDIGHEDEN',items:[
+    {vaard:'Laptopgebruik',sub:'Basisnavigatie (starten, afsluiten)',key:'a1'},
+    {vaard:'Laptopgebruik',sub:'Gebruik van toetsenbord en muis',key:'a2'},
+    {vaard:'Internetvaardigheden',sub:'Gebruik van webbrowsers',key:'a3'},
+    {vaard:'Internetvaardigheden',sub:'Veilig internetgebruik',key:'a4'},
+    {vaard:'Office Applicaties',sub:'Microsoft Word (documentcreatie)',key:'a5'},
+    {vaard:'Office Applicaties',sub:'Microsoft PowerPoint (presentaties)',key:'a6'},
+    {vaard:'Google Workspace',sub:'Gmail (e-mailbeheer)',key:'a7'},
+    {vaard:'Google Workspace',sub:'Google Drive (bestanden opslaan/delen)',key:'a8'},
+    {vaard:'Google Workspace',sub:'Google Classroom (lesbeheer)',key:'a9'},
+    {vaard:'Google Workspace',sub:'Google Meet (videoconferenties)',key:'a10'},
+    {vaard:'Google Workspace',sub:'Google Sheets (data verwerken)',key:'a11'},
+  ]},
+  {section:'B — DIDACTISCHE DIGITALE VAARDIGHEDEN',items:[
+    {vaard:'Prowise Presenter',sub:'Creëren van interactieve lessen',key:'b1'},
+    {vaard:'Prowise Presenter',sub:"Gebruik van multimedia (video's, afbeeldingen)",key:'b2'},
+    {vaard:'LessonUp',sub:'Ontwerpen van activerende lessen',key:'b3'},
+    {vaard:'LessonUp',sub:'Gebruik van quizzen en polls',key:'b4'},
+    {vaard:'Digiborden',sub:'Basishandelingen (aanzetten, kalibreren)',key:'b5'},
+    {vaard:'Digiborden',sub:'Gebruik in de les (annotaties)',key:'b6'},
+  ]}
+];
+
+let scores = {};
+let assessments = JSON.parse(localStorage.getItem('ddv_assessments')||'[]');
+let rubrics = JSON.parse(localStorage.getItem('ddv_rubrics')||JSON.stringify(RUBRICS_DEFAULT));
+
+function saveApiKey(){
+  const key = document.getElementById('api-key-input').value.trim();
+  if(key){localStorage.setItem('anthropic_api_key',key);closeModal();alert('API-sleutel opgeslagen!');}
+  else{alert('Vul een geldige API-sleutel in.');}
+}
+function closeModal(){document.getElementById('api-modal').style.display='none';}
+
+function initSelects(){
+  ['teacher-select','filter-teacher','analyse-teacher','rep-teacher-sel'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const first=el.querySelector('option').outerHTML;
+    el.innerHTML=first;
+    TEACHERS.forEach(t=>{const o=document.createElement('option');o.value=t.naam;o.textContent=`${t.naam} · ${t.vak}`;el.appendChild(o);});
+  });
+  const vakSet=[...new Set(TEACHERS.map(t=>t.vak))].sort();
+  const fv=document.getElementById('filter-vak');
+  vakSet.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;fv.appendChild(o);});
+}
+
+function fillTeacherInfo(){
+  const name=document.getElementById('teacher-select').value;
+  const t=TEACHERS.find(x=>x.naam===name);
+  document.getElementById('vak-input').value=t?t.vak:'';
+}
+
+function buildScoreForm(){
+  const el=document.getElementById('assessment-scores');el.innerHTML='';
+  SCORE_ITEMS.forEach(section=>{
+    const sh=document.createElement('div');sh.className='section-header';sh.textContent=section.section;el.appendChild(sh);
+    const card=document.createElement('div');card.className='card';
+    section.items.forEach(item=>{
+      const row=document.createElement('div');row.className='score-row';
+      row.innerHTML=`<span class="score-vaardigheid">${item.vaard}</span><span class="score-sub">${item.sub}</span><div class="score-stars" id="stars-${item.key}">${[1,2,3,4,5].map(n=>`<div class="star" onclick="setScore('${item.key}',${n})">${n}</div>`).join('')}</div><input type="text" placeholder="Feedback..." id="fb-${item.key}" style="font-size:12px;padding:6px 10px">`;
+      card.appendChild(row);
+    });
+    el.appendChild(card);
+  });
+  updateTotals();
+}
+
+function setScore(key,val){
+  scores[key]=val;
+  document.querySelectorAll(`#stars-${key} .star`).forEach((s,i)=>s.className='star'+(i<val?' active':''));
+  updateTotals();
+}
+
+function getScoreA(){return SCORE_ITEMS[0].items.reduce((s,i)=>s+(scores[i.key]||0),0)}
+function getScoreB(){return SCORE_ITEMS[1].items.reduce((s,i)=>s+(scores[i.key]||0),0)}
+function getTotal(){return getScoreA()+getScoreB()}
+function getNiveau(a,b,t){if(t<=20)return'Beginner (A1/B1)';if(t<=42)return'Basiscompetentie (A2/B2)';if(t<=58)return'Gevorderd (A3/B3)';return'Expert (A4/B4)';}
+function getNatraject(n){const m={'Beginner (A1/B1)':'Intensieve begeleiding: persoonlijke coaching + mentortoewijzing','Basiscompetentie (A2/B2)':'Gerichte trainingen + workshops + regelmatige feedbacksessies','Gevorderd (A3/B3)':"Verdiepingssessies + mogelijkheid mentorrol voor collega's",'Expert (A4/B4)':'Rol van KCS ICT Ambassadeur + deelname strategische werkgroepen'};return m[n]||'-';}
+function getLevelBadge(n){if(n.includes('Beginner'))return'badge-red';if(n.includes('Basis'))return'badge-warn';if(n.includes('Gevorderd'))return'badge-blue';return'badge-green';}
+function getBarColor(pct){return pct<40?'danger':pct<70?'warn':'';}
+
+function updateTotals(){
+  const a=getScoreA(),b=getScoreB(),t=getTotal(),n=getNiveau(a,b,t);
+  document.getElementById('score-totals').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${a}<span style="font-size:14px;color:var(--text3)">/40</span></div><div class="stat-label">Digitale Basis</div><div class="bar-wrap"><div class="bar-fill ${getBarColor(a/40*100)}" style="width:${Math.round(a/40*100)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${b}<span style="font-size:14px;color:var(--text3)">/30</span></div><div class="stat-label">Didactisch Digitaal</div><div class="bar-wrap"><div class="bar-fill ${getBarColor(b/30*100)}" style="width:${Math.round(b/30*100)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${t}<span style="font-size:14px;color:var(--text3)">/70</span></div><div class="stat-label">Eindtotaal</div><div class="bar-wrap"><div class="bar-fill ${getBarColor(t/70*100)}" style="width:${Math.round(t/70*100)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-label" style="margin-bottom:8px">Niveau</div><span class="badge ${getLevelBadge(n)}" style="font-size:12px">${n}</span><div class="stat-label" style="margin-top:8px;font-size:10px">${getNatraject(n)}</div></div>`;
+}
+
+function saveAssessment(){
+  const teacher=document.getElementById('teacher-select').value;
+  const vak=document.getElementById('vak-input').value;
+  const assessor=document.getElementById('assessor-input').value;
+  const datum=document.getElementById('datum-input').value;
+  const ronde=document.getElementById('ronde-select').value;
+  if(!teacher){document.getElementById('save-alert').innerHTML='<div class="alert" style="background:var(--danger2);color:var(--danger);border:1px solid var(--danger)">⚠ Selecteer eerst een leerkracht.</div>';return;}
+  const a=getScoreA(),b=getScoreB(),t=getTotal(),n=getNiveau(a,b,t);
+  const record={id:Date.now(),teacher,vak,assessor,datum,ronde,dv:a,ddv:b,total:t,niveau:n,natraject:getNatraject(n),scores:{...scores},feedback:{},timestamp:new Date().toISOString()};
+  SCORE_ITEMS.forEach(s=>s.items.forEach(item=>{const fb=document.getElementById('fb-'+item.key);if(fb)record.feedback[item.key]=fb.value;}));
+  assessments.push(record);
+  localStorage.setItem('ddv_assessments',JSON.stringify(assessments));
+  document.getElementById('save-alert').innerHTML=`<div class="alert alert-success">✓ Assessment opgeslagen voor ${teacher} (${datum})</div>`;
+  setTimeout(()=>document.getElementById('save-alert').innerHTML='',4000);
+  renderDashboard();
+}
+
+function clearAssessment(){
+  scores={};
+  document.getElementById('teacher-select').value='';
+  document.getElementById('vak-input').value='';
+  document.getElementById('assessor-input').value='';
+  document.getElementById('assessor-input').value='';
+  document.querySelectorAll('.star').forEach(s=>s.className='star');
+  document.querySelectorAll('[id^=fb-]').forEach(i=>i.value='');
+  updateTotals();
+}
+
+function renderDashboard(){
+  const total=assessments.length;
+  const niveaus={};
+  assessments.forEach(a=>{niveaus[a.niveau]=(niveaus[a.niveau]||0)+1;});
+  const avgTotal=total>0?Math.round(assessments.reduce((s,a)=>s+a.total,0)/total):0;
+  const experts=niveaus['Expert (A4/B4)']||0;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-label">Assessments</div></div>
+    <div class="stat-card"><div class="stat-val">${avgTotal}<span style="font-size:14px;color:var(--text3)">/70</span></div><div class="stat-label">Gem. score</div></div>
+    <div class="stat-card"><div class="stat-val">${experts}</div><div class="stat-label">Expert niveau</div></div>
+    <div class="stat-card"><div class="stat-val">${TEACHERS.length}</div><div class="stat-label">Leerkrachten</div></div>`;
+  const recent=[...assessments].sort((a,b)=>b.id-a.id).slice(0,5);
+  const recentEl=document.getElementById('dash-recent');
+  if(!recent.length){recentEl.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Nog geen assessments. Maak uw eerste aan.</div></div>';return;}
+  recentEl.innerHTML=recent.map(a=>`<div class="history-item"><div class="history-left"><span class="history-name">${a.teacher}</span><span class="history-meta">${a.vak} · ${a.datum||'—'}</span></div><div class="history-scores"><span class="badge ${getLevelBadge(a.niveau)}">${a.niveau.split('(')[0].trim()}</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${a.total}/70</span></div></div>`).join('');
+  const levelColors={'Beginner (A1/B1)':'var(--danger)','Basiscompetentie (A2/B2)':'var(--warn)','Gevorderd (A3/B3)':'var(--info)','Expert (A4/B4)':'var(--accent)'};
+  const levelsEl=document.getElementById('dash-levels');levelsEl.innerHTML='';
+  ['Beginner (A1/B1)','Basiscompetentie (A2/B2)','Gevorderd (A3/B3)','Expert (A4/B4)'].forEach(n=>{
+    const cnt=niveaus[n]||0,pct=total?Math.round(cnt/total*100):0;
+    levelsEl.innerHTML+=`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${n}</span><span style="font-family:'DM Mono',monospace;color:var(--text3)">${cnt} (${pct}%)</span></div><div class="bar-wrap" style="height:10px"><div class="bar-fill" style="width:${pct}%;background:${levelColors[n]}"></div></div></div>`;
+  });
+}
+
+function renderHistory(){
+  const filterT=document.getElementById('filter-teacher').value;
+  const filterV=document.getElementById('filter-vak').value;
+  const filterN=document.getElementById('filter-niveau').value;
+  let list=[...assessments].sort((a,b)=>b.id-a.id);
+  if(filterT)list=list.filter(a=>a.teacher===filterT);
+  if(filterV)list=list.filter(a=>a.vak===filterV);
+  if(filterN)list=list.filter(a=>a.niveau===filterN);
+  const el=document.getElementById('history-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Geen resultaten gevonden.</div></div>';return;}
+  el.innerHTML=list.map(a=>`<div class="history-item"><div class="history-left"><span class="history-name">${a.teacher}</span><span class="history-meta">${a.vak} · ${a.datum||'—'} · ${a.ronde||''} · Assessor: ${a.assessor||'—'}</span></div><div class="history-scores"><span class="badge ${getLevelBadge(a.niveau)}">${a.niveau}</span><span style="font-family:'DM Mono',monospace;font-size:12px;margin-left:8px;color:var(--text2)">DV: ${a.dv}/40 · DDV: ${a.ddv}/30 · Totaal: ${a.total}/70</span><button class="btn btn-danger btn-sm" onclick="deleteAssessment(${a.id});event.stopPropagation()">✕</button></div></div>`).join('');
+}
+
+function deleteAssessment(id){
+  assessments=assessments.filter(a=>a.id!==id);
+  localStorage.setItem('ddv_assessments',JSON.stringify(assessments));
+  renderHistory();renderDashboard();
+}
+
+function renderReports(){
+  const tbody=document.getElementById('report-team-table');
+  if(!assessments.length){tbody.innerHTML='<div class="empty"><div class="empty-icon">▤</div><div class="empty-text">Nog geen assessments beschikbaar.</div></div>';return;}
+  tbody.innerHTML=`<div style="overflow-x:auto"><table class="table"><thead><tr><th>Leerkracht</th><th>Vak</th><th>Datum</th><th>Ronde</th><th>DV (/40)</th><th>DDV (/30)</th><th>Totaal (/70)</th><th>Niveau</th><th>Natraject</th></tr></thead><tbody>${[...assessments].sort((a,b)=>a.teacher.localeCompare(b.teacher)).map(a=>`<tr><td><strong>${a.teacher}</strong></td><td>${a.vak}</td><td style="font-family:'DM Mono',monospace">${a.datum||'—'}</td><td>${a.ronde||'—'}</td><td><strong>${a.dv}</strong></td><td><strong>${a.ddv}</strong></td><td><strong>${a.total}</strong></td><td><span class="badge ${getLevelBadge(a.niveau)}">${a.niveau}</span></td><td style="font-size:11px;max-width:200px">${a.natraject||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  const vakMap={};
+  assessments.forEach(a=>{if(!vakMap[a.vak])vakMap[a.vak]=[];vakMap[a.vak].push(a);});
+  document.getElementById('report-vak-content').innerHTML=Object.entries(vakMap).map(([vak,list])=>{
+    const avg=Math.round(list.reduce((s,a)=>s+a.total,0)/list.length);
+    return`<div class="card"><div class="card-title">${vak} <span class="badge badge-blue" style="margin-left:8px">${list.length} assessment${list.length!==1?'s':''}</span></div><div style="font-size:12px;color:var(--text2);margin-bottom:12px">Gemiddeld eindtotaal: <strong>${avg}/70</strong></div>${list.map(a=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bg);font-size:12px"><span>${a.teacher}</span><span><span class="badge ${getLevelBadge(a.niveau)}">${a.niveau.split('(')[0].trim()}</span> <span style="font-family:'DM Mono',monospace;margin-left:6px">${a.total}/70</span></span></div>`).join('')}</div>`;
+  }).join('');
+}
+
+function showIndividualReport(){
+  const name=document.getElementById('rep-teacher-sel').value;
+  const list=assessments.filter(a=>a.teacher===name).sort((a,b)=>b.id-a.id);
+  const el=document.getElementById('individual-report-content');
+  if(!name||!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Geen assessments gevonden voor deze leerkracht.</div></div>';return;}
+  el.innerHTML=list.map(a=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px"><div><h3 style="font-size:15px;font-weight:600">${a.teacher}</h3><p style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace">${a.vak} · ${a.datum||'—'} · ${a.ronde||''}</p></div><span class="badge ${getLevelBadge(a.niveau)}" style="font-size:13px">${a.niveau}</span></div><div class="grid3" style="margin-bottom:16px"><div class="stat-card"><div class="stat-val">${a.dv}/40</div><div class="stat-label">Digitale Basis</div></div><div class="stat-card"><div class="stat-val">${a.ddv}/30</div><div class="stat-label">Didactisch Digitaal</div></div><div class="stat-card"><div class="stat-val">${a.total}/70</div><div class="stat-label">Eindtotaal</div></div></div><div style="font-size:12px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius)"><strong>Natraject:</strong> ${a.natraject||'—'}</div></div>`).join('');
+}
+
+function renderRubrics(){
+  document.getElementById('rubric-list').innerHTML=rubrics.map(r=>`<div class="rubric-item ${r.active?'selected':''}"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="rubric-title">${r.name}</div><div class="rubric-desc">${r.cat} · ${r.desc}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge ${r.active?'badge-green':''}">${r.active?'Actief':'Inactief'}</span><button class="btn btn-sm btn-secondary" onclick="toggleRubric('${r.id}')">${r.active?'Deactiveren':'Activeren'}</button></div></div></div>`).join('');
+}
+
+function toggleRubric(id){
+  const r=rubrics.find(x=>x.id===id);if(r)r.active=!r.active;
+  localStorage.setItem('ddv_rubrics',JSON.stringify(rubrics));renderRubrics();
+}
+
+function addRubric(){
+  const name=document.getElementById('rub-name').value.trim();
+  const cat=document.getElementById('rub-cat').value;
+  const desc=document.getElementById('rub-desc').value.trim();
+  if(!name)return;
+  rubrics.push({id:'r'+Date.now(),name,cat,desc,active:true});
+  localStorage.setItem('ddv_rubrics',JSON.stringify(rubrics));
+  document.getElementById('rub-name').value='';document.getElementById('rub-desc').value='';
+  renderRubrics();
+}
+
+function renderTeacherTable(){
+  const q=(document.getElementById('teacher-search').value||'').toLowerCase();
+  const filtered=TEACHERS.filter(t=>t.naam.toLowerCase().includes(q)||t.vak.toLowerCase().includes(q));
+  document.getElementById('teacher-tbody').innerHTML=filtered.map(t=>{
+    const cnt=assessments.filter(a=>a.teacher===t.naam).length;
+    const initials=t.naam.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase();
+    return`<tr><td><div style="display:flex;align-items:center;gap:10px"><div class="teacher-avatar">${initials}</div><div><div style="font-weight:500">${t.naam}</div><div style="font-size:11px;color:var(--text3)">${t.email}</div></div></div></td><td><span class="badge badge-blue">${t.vak}</span></td><td style="font-family:'DM Mono',monospace;font-size:12px">${t.email}</td><td style="font-family:'DM Mono',monospace;font-size:12px">${t.tel}</td><td>${cnt>0?`<span class="badge badge-green">${cnt} assessment${cnt!==1?'s':''}</span>`:'<span style="color:var(--text3);font-size:12px">—</span>'}</td></tr>`;
+  }).join('');
+}
+
+async function runAIAnalyse(){
+  const name=document.getElementById('analyse-teacher').value;
+  const focus=document.getElementById('analyse-focus').value;
+  const btn=document.querySelector('#page-analyse .btn-primary');
+  const el=document.getElementById('ai-result');
+  const apiKey=localStorage.getItem('anthropic_api_key')||'';
+  if(!apiKey){el.innerHTML='<div class="alert" style="background:var(--warn2);color:var(--warn);border:1px solid var(--warn)">⚠ Stel eerst uw Anthropic API-sleutel in via het menu links (API-sleutel).</div>';return;}
+  if(!name){el.innerHTML='<div class="alert" style="background:var(--warn2);color:var(--warn);border:1px solid var(--warn)">⚠ Selecteer een leerkracht.</div>';return;}
+  const list=assessments.filter(a=>a.teacher===name);
+  if(!list.length){el.innerHTML='<div class="alert" style="background:var(--warn2);color:var(--warn);border:1px solid var(--warn)">⚠ Geen assessments beschikbaar voor deze leerkracht.</div>';return;}
+  const teacherData=TEACHERS.find(t=>t.naam===name);
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Analyseren...';
+  el.innerHTML='<div class="ai-response"><div class="ai-header"><div class="ai-dot"></div> AI analyseert...</div><div class="ai-text" id="ai-stream">Bezig met laden...</div></div>';
+  const latest=list[list.length-1];
+  const history=list.map((a,i)=>`Ronde ${i+1} (${a.datum||'datum onbekend'}): DV=${a.dv}/40, DDV=${a.ddv}/30, Totaal=${a.total}/70, Niveau=${a.niveau}`).join('\n');
+  const activeRubrics=rubrics.filter(r=>r.active).map(r=>`- ${r.name}: ${r.desc}`).join('\n');
+  const prompt=`Je bent een onderwijsadviseur voor Kangoeroe High VWO in Suriname. Analyseer de DDV assessmentresultaten voor leerkracht ${name} (vak: ${teacherData?.vak||'onbekend'}).\n\nASSESSMENTGESCHIEDENIS:\n${history}\n\nHUIDIG NIVEAU: ${latest.niveau}\nHUIDIG NATRAJECT: ${latest.natraject}\nFOCUSGEBIED: ${focus||'Alles'}\n\nACTIEVE RUBRIEKEN:\n${activeRubrics}\n\nGeef een GEPERSONALISEERD ADVIES in het Nederlands met:\n1. Sterke punten (max 3)\n2. Verbeterpunten (max 3)\n3. Concrete aanbevelingen voor het natraject\n4. Prioriteit voor de komende 6 weken\n\nMaximaal 400 woorden. Professionele maar toegankelijke toon.`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await resp.json();
+    if(data.error){document.getElementById('ai-stream').textContent='Fout: '+data.error.message;return;}
+    const text=data.content?.map(c=>c.text||'').join('')||'Geen respons.';
+    document.getElementById('ai-stream').innerHTML=text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  }catch(e){document.getElementById('ai-stream').textContent='Fout: '+e.message;}
+  btn.disabled=false;btn.innerHTML='<span>◐</span> Analyse starten';
+}
+
+function updateFormLink(){
+  const id=document.getElementById('forms-id-input').value.trim();
+  const box=document.getElementById('form-link-box');
+  if(id){box.innerHTML=`https://docs.google.com/forms/d/${id}/viewform?usp=sf_link<br><span style="color:var(--text3);font-size:10px">Klik om te kopiëren</span>`;}
+}
+
+function copyFormLink(){
+  const text=document.getElementById('form-link-box').textContent.split('\n')[0].trim();
+  navigator.clipboard.writeText(text).then(()=>alert('Link gekopieerd!')).catch(()=>{});
+}
+
+function exportToCSV(){
+  const rows=[['Leerkracht','Vak','Datum','Ronde','Assessor','DV_Score','DDV_Score','Totaal','Niveau','Natraject']];
+  assessments.forEach(a=>rows.push([a.teacher,a.vak,a.datum,a.ronde,a.assessor,a.dv,a.ddv,a.total,a.niveau,a.natraject]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='DDV_Assessments_KH.csv';a.click();
+  document.getElementById('export-alert').innerHTML='<div class="alert alert-success">✓ CSV gedownload. Importeer in Google Sheets via Bestand → Importeren.</div>';
+}
+
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(assessments,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='DDV_Assessments_KH.json';a.click();
+}
+
+function generateReport(){
+  const name=document.getElementById('teacher-select').value;
+  if(name){document.getElementById('rep-teacher-sel').value=name;showPage('reports');document.getElementById('rep-individual').classList.add('active');showIndividualReport();}
+  else{showPage('reports');}
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active');});
+  const titles={dashboard:'Dashboard',assessment:'Nieuw assessment',history:'Overzicht & Archief',reports:'Rapportages',analyse:'AI-analyse',rubrics:'Rubrieken',teachers:'Leerkrachten',export:'Export & Integraties'};
+  document.getElementById('page-title').textContent=titles[id]||id;
+  if(id==='history')renderHistory();
+  if(id==='reports')renderReports();
+  if(id==='rubrics')renderRubrics();
+  if(id==='teachers')renderTeacherTable();
+  if(id==='dashboard')renderDashboard();
+}
+
+function showTab(page,tabId,el){
+  const pageEl=document.getElementById('page-'+page);
+  pageEl.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  pageEl.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+initSelects();
+buildScoreForm();
+document.getElementById('datum-input').value=new Date().toISOString().split('T')[0];
+renderDashboard();
+</script>
+</body>
+</html>
